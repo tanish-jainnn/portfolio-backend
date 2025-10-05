@@ -9,17 +9,23 @@ const port = process.env.PORT || 5000;
 app.use(express.json());
 
 // CORS configuration
-const allowedOrigins = ['http://localhost:5173', 'https://tanishjain.in', 'http://tanishjain.in'];
+const allowedOrigins = [
+  'http://localhost:5173',          // Vite default local port
+  'http://localhost:3000',          // Create React App default local port (add if needed)
+  'https://tanishjain.in',
+  'https://tanish-jain-portfolio.netlify.app'
+];
 
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
+      console.log(`CORS blocked for origin: ${origin}`); // Debug log
       callback(new Error('Not allowed by CORS'), false);
     }
   },
-  methods: ['POST', 'OPTIONS'],
+  methods: ['POST', 'OPTIONS', 'GET'], // Added GET for debugging
   allowedHeaders: ['Content-Type'],
 }));
 
@@ -60,6 +66,16 @@ const transporter = nodemailer.createTransport({
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
+});
+
+// Debug endpoint to test server and env vars
+app.get('/api/debug', (req, res) => {
+  res.json({
+    message: 'Server is running',
+    emailUser: process.env.EMAIL_USER ? 'Set' : 'Not set',
+    receiverEmail: process.env.RECEIVER_EMAIL ? 'Set' : 'Not set',
+    port: port,
+  });
 });
 
 // Contact form email endpoint
